@@ -4615,7 +4615,7 @@ function switchView(viewName, element) {
   if (viewName === 'clientes') {
     try { filtrarClientesTabela(); } catch (e) { console.error('Falha ao montar a lista de clientes:', e); }
   }
-  if (viewName === 'solicitacoes') { try { kiShowView(); } catch(e) { console.warn(e); } }
+  if (viewName === 'solicitacoes') { try { kiShowView(); } catch(e) { console.warn(e); } requestAnimationFrame(() => { const area = document.getElementById('solicitacoes-view'); if (area) { window.scrollTo({ top: 0, behavior: 'instant' }); area.scrollIntoView({ block: 'start', behavior: 'instant' }); } }); }
 }
 
 
