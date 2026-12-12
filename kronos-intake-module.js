@@ -10,6 +10,18 @@ function kiCreateLink(){try{const token=(crypto.randomUUID?crypto.randomUUID():S
 function kiCopyLink(){const el=document.getElementById('ki-link-output');el.select();el.setSelectionRange(0,99999);try{document.execCommand('copy');kiStatus('Link copiado.')}catch(e){kiStatus('Selecione e copie o link exibido.',true)}}
 function kiOpenLink(){if(KI_LAST_LINK)window.open(KI_LAST_LINK,'_blank')}
 function kiEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function kiPreviewImage(btn){
+ const img=btn.closest('div').parentElement.querySelector('img');if(!img)return;
+ let m=document.getElementById('ki-image-preview');
+ if(!m){m=document.createElement('div');m.id='ki-image-preview';m.style.cssText='position:fixed;inset:0;z-index:100001;background:#000e;display:flex;align-items:center;justify-content:center;padding:14px';m.innerHTML='<div style="width:100%;max-width:720px;max-height:95vh;display:flex;flex-direction:column;gap:10px"><button type="button" onclick="kiCloseImagePreview()" style="align-self:flex-end;padding:10px 16px;border:0;border-radius:8px;background:#a9822f;color:#17120a;font-weight:800">Fechar ✕</button><img id="ki-image-preview-content" style="max-width:100%;max-height:82vh;object-fit:contain;margin:auto;border-radius:8px"></div>';document.body.appendChild(m);}
+ document.getElementById('ki-image-preview-content').src=img.src;m.style.display='flex';
+}
+function kiCloseImagePreview(){const m=document.getElementById('ki-image-preview');if(m)m.style.display='none';}
+async function kiDownloadImage(btn,name){
+ const img=btn.closest('div').parentElement.querySelector('img');if(!img)return;
+ try{const response=await fetch(img.src);const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name||'documento';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+ catch(e){alert('Não foi possível baixar a imagem neste navegador. Toque em Abrir imagem e use o menu do navegador para salvar.');}
+}
 function kiDetails(x){
  const files=Object.entries(x.files||{});
  const fileHtml=files.length?files.map(([key,v])=>{
@@ -17,7 +29,7 @@ function kiDetails(x){
   const label=kiEscape(labels[key]||key),name=kiEscape(v.name||key),data=String(v.data||''),type=String(v.type||'');
   if(!data)return '<p>'+label+': arquivo sem pré-visualização.</p>';
   const safe=data.replace(/"/g,'%22');
-  if(type.startsWith('image/'))return '<div style="margin:16px 0;padding:12px;border:1px solid var(--border-color);border-radius:10px"><strong>'+label+'</strong><p><img src="'+safe+'" alt="'+name+'" style="display:block;width:100%;max-width:150px;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px;background:#080d17"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a href="'+safe+'" target="_blank" rel="noopener" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#334155;color:#fff;text-decoration:none">Abrir imagem</a><a href="'+safe+'" download="'+name+'" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#a9822f;color:#17120a;text-decoration:none;font-weight:700">Baixar imagem</a></div></div>';
+  if(type.startsWith('image/'))return '<div style="margin:16px 0;padding:12px;border:1px solid var(--border-color);border-radius:10px"><strong>'+label+'</strong><p><img src="'+safe+'" alt="'+name+'" style="display:block;width:100%;max-width:150px;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px;background:#080d17"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" onclick="kiPreviewImage(this)" style="padding:9px 13px;border:0;border-radius:8px;background:#334155;color:#fff">Abrir imagem</button><button type="button" onclick="kiDownloadImage(this,\''+name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')" style="padding:9px 13px;border:0;border-radius:8px;background:#a9822f;color:#17120a;font-weight:700">Baixar imagem</button></div></div>';
   if(type==='application/pdf')return '<div style="margin:16px 0"><strong>'+label+'</strong><p><a href="'+safe+'" target="_blank" rel="noopener">Abrir PDF: '+name+'</a></p></div>';
   return '<p><strong>'+label+':</strong> <a href="'+safe+'" target="_blank" rel="noopener">Abrir '+name+'</a></p>';
  }).join(''):'<p>Nenhum documento anexado.</p>';
