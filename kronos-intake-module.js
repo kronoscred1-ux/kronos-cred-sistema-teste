@@ -17,7 +17,7 @@ function kiDetails(x){
   const label=kiEscape(labels[key]||key),name=kiEscape(v.name||key),data=String(v.data||''),type=String(v.type||'');
   if(!data)return '<p>'+label+': arquivo sem pré-visualização.</p>';
   const safe=data.replace(/"/g,'%22');
-  if(type.startsWith('image/'))return '<div style="margin:16px 0"><strong>'+label+'</strong><p><img src="'+safe+'" alt="'+name+'" style="display:block;width:100%;max-width:520px;max-height:620px;object-fit:contain;border-radius:10px;margin-top:8px;background:#080d17"></p><a href="'+safe+'" target="_blank" rel="noopener">Abrir imagem em tamanho maior</a></div>';
+  if(type.startsWith('image/'))return '<div style="margin:16px 0;padding:12px;border:1px solid var(--border-color);border-radius:10px"><strong>'+label+'</strong><p><img src="'+safe+'" alt="'+name+'" style="display:block;width:100%;max-width:150px;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px;background:#080d17"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a href="'+safe+'" target="_blank" rel="noopener" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#334155;color:#fff;text-decoration:none">Abrir imagem</a><a href="'+safe+'" download="'+name+'" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#a9822f;color:#17120a;text-decoration:none;font-weight:700">Baixar imagem</a></div></div>';
   if(type==='application/pdf')return '<div style="margin:16px 0"><strong>'+label+'</strong><p><a href="'+safe+'" target="_blank" rel="noopener">Abrir PDF: '+name+'</a></p></div>';
   return '<p><strong>'+label+':</strong> <a href="'+safe+'" target="_blank" rel="noopener">Abrir '+name+'</a></p>';
  }).join(''):'<p>Nenhum documento anexado.</p>';
