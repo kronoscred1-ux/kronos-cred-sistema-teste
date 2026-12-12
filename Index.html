@@ -7933,6 +7933,69 @@ html, body { width:100%; min-height:100%; overflow-x:hidden; }
 }
 </style>
 
+
+<style id="kronos-pre-cadastro-layout-final-v3">
+/* Mantém o layout original em duas colunas e evita que o painel seja empurrado para baixo. */
+body:has(#solicitacoes-view.active-view) {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  min-height:100vh !important;
+  height:auto !important;
+}
+.main-content:has(#solicitacoes-view.active-view) {
+  display:flex !important;
+  flex:1 1 0 !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  align-content:flex-start !important;
+  gap:14px !important;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:100vh !important;
+  height:auto !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:12px 14px 28px !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+.main-content:has(#solicitacoes-view.active-view) > .user-header {
+  flex:0 0 auto !important;
+  width:100% !important;
+  margin:0 !important;
+}
+#solicitacoes-view.active-view {
+  display:block !important;
+  position:relative !important;
+  flex:0 0 auto !important;
+  width:100% !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+#solicitacoes-view .view-header,
+#solicitacoes-view .card-container {
+  position:relative !important;
+  top:auto !important;
+  margin-top:0 !important;
+}
+@media (max-width:992px) {
+  body:has(#solicitacoes-view.active-view) { display:flex !important; }
+  .main-content:has(#solicitacoes-view.active-view) {
+    width:100% !important;
+    max-width:100vw !important;
+    flex:1 1 100% !important;
+    padding:10px 12px 24px !important;
+  }
+}
+</style>
 </body>
     </html>
   `);
