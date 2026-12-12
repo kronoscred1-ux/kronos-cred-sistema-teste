@@ -2284,6 +2284,26 @@ body, .main-content {
 #solicitacoes-view .card-container { scroll-margin-top:8px; }
 @media (max-width:768px) { .main-content:has(#solicitacoes-view.active-view) { padding-top:8px !important; padding-bottom:24px !important; } }
 </style>
+
+<style id="kronos-pre-cadastro-top-fix-v2">
+/* Pré-cadastros: não distribuir o conteúdo pela altura da tela nem empurrá-lo para o rodapé. */
+html:has(#solicitacoes-view.active-view), body:has(#solicitacoes-view.active-view) { height:auto !important; min-height:0 !important; }
+body:has(#solicitacoes-view.active-view) { display:block !important; align-items:initial !important; justify-content:flex-start !important; }
+.main-content:has(#solicitacoes-view.active-view) {
+ display:block !important; position:relative !important; flex:0 0 auto !important;
+ width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important;
+ margin:0 !important; padding:10px 14px 28px !important;
+ overflow:visible !important; justify-content:flex-start !important; align-content:flex-start !important;
+ gap:0 !important; transform:none !important;
+}
+#solicitacoes-view.active-view {
+ display:block !important; position:relative !important; flex:0 0 auto !important;
+ width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important;
+ margin:0 !important; padding:0 !important; overflow:visible !important;
+}
+#solicitacoes-view .view-header { margin:0 0 14px !important; padding:0 !important; }
+#solicitacoes-view .card-container { position:relative !important; margin:0 0 14px !important; }
+</style>
 </head>
 <body>
 
