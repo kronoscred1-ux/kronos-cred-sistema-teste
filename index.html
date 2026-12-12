@@ -2275,6 +2275,15 @@ body, .main-content {
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
+
+<style id="kronos-pre-cadastro-layout-fix">
+/* A tela de pré-cadastros deve ocupar a área visível e rolar desde o topo. */
+.main-content:has(#solicitacoes-view.active-view) { height:auto !important; min-height:0 !important; max-height:none !important; overflow-y:auto !important; overflow-x:hidden !important; align-self:stretch !important; }
+#solicitacoes-view.active-view { display:block !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; padding-top:0 !important; margin-top:0 !important; }
+#solicitacoes-view .view-header:first-child { margin-top:0 !important; }
+#solicitacoes-view .card-container { scroll-margin-top:8px; }
+@media (max-width:768px) { .main-content:has(#solicitacoes-view.active-view) { padding-top:8px !important; padding-bottom:24px !important; } }
+</style>
 </head>
 <body>
 
@@ -4616,7 +4625,7 @@ function switchView(viewName, element) {
   if (viewName === 'clientes') {
     try { filtrarClientesTabela(); } catch (e) { console.error('Falha ao montar a lista de clientes:', e); }
   }
-  if (viewName === 'solicitacoes') { try { kiShowView(); } catch(e) { console.warn(e); } requestAnimationFrame(() => { const area = document.getElementById('solicitacoes-view'); if (area) { window.scrollTo({ top: 0, behavior: 'instant' }); area.scrollIntoView({ block: 'start', behavior: 'instant' }); } }); }
+  if (viewName === 'solicitacoes') { try { kiShowView(); } catch(e) { console.warn(e); } requestAnimationFrame(() => { const area = document.getElementById('solicitacoes-view'); const main = document.querySelector('.main-content'); if (main) main.scrollTo({ top: 0, behavior: 'instant' }); window.scrollTo({ top: 0, behavior: 'instant' }); if (area) area.scrollIntoView({ block: 'start', behavior: 'instant' }); }); }
 }
 
 
