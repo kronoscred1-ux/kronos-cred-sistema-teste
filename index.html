@@ -2955,8 +2955,9 @@ body, .main-content {
   <div id="solicitacoes-view" class="app-view">
     <div class="view-header"><div><h2>Pré-cadastros e solicitações</h2><p style="color:var(--text-muted);font-size:.84rem;margin-top:4px;">Gere links individuais e analise os cadastros antes de incluí-los na carteira oficial.</p></div></div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
-      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-lock"></i> Acesso administrativo do módulo</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="ki-admin-key" type="password" class="form-control" autocomplete="off" placeholder="Chave administrativa configurada no Supabase" style="flex:1;min-width:220px;"><button class="btn-primary" onclick="kiUnlock()">Desbloquear</button><button class="btn-primary" onclick="kiLoadRequests()" style="background:#334155;">Atualizar lista</button></div>
+      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-unlock"></i> Administração do teste local</h3>
+      <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Sem chave do Supabase. Atualize para consultar os cadastros salvos neste mesmo navegador.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" onclick="kiUnlock()">Liberar análise</button><button class="btn-primary" onclick="kiLoadRequests()" style="background:#334155;">Atualizar lista</button></div>
       <div id="ki-status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.84rem;"></div>
     </div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
