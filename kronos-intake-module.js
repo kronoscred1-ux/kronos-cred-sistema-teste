@@ -100,21 +100,65 @@ async function kiOpenDetails(id){
  modal.style.display='block';document.body.style.overflow='hidden';
 }
 function kiCloseDetails(){const m=document.getElementById('ki-details-screen');if(m)m.style.display='none';document.body.style.overflow=''}
-async function kiApprove(id){
+async function kiSignPrivateFiles(paths){const result=await kiAPI('sign_files',{paths},true);return new Map((result.files||[]).map(f=>[f.path,f.url]));}\nasync function kiApprove(id){
  const r=KI_ROWS.find(x=>String(x.id)===String(id));if(!r)return;
- const old=Array.isArray(clientes)?clientes.slice():[];
+ let added=false;
  try{
-  if(old.some(c=>String(c.solicitacaoLocalId)===String(id))){kiStatus('Este cadastro já está na lista de clientes.');return}
+  if(!Array.isArray(clientes))throw new Error('A lista oficial de clientes não está disponível.');
+  if(!db || (typeof isModoDemo!=='undefined' && isModoDemo))throw new Error('O Firebase oficial não está conectado. Nenhum cadastro foi alterado.');
+  if(clientes.some(c=>String(c.solicitacaoLocalId||c.solicitacaoId||'')===String(id)))throw new Error('Este pré-cadastro já consta na lista oficial de clientes.');
+  const deadline=Date.now()+15000;
+  while(Date.now()<deadline){
+   const badge=(document.getElementById('cloud-sync-status')?.innerText||'').toLowerCase();
+   if(db&&!isRemoteUpdating&&!/conectando|sincronizando/.test(badge)){
+    if(/offline|erro|bloqueado|sem conexão/.test(badge))throw new Error('A sincronização com o Firebase apresenta falha. Confira o status da nuvem antes de aprovar.');
+    break;
+   }
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  if(isRemoteUpdating)throw new Error('A sincronização inicial ainda não terminou. Aguarde e tente novamente.');
   const d=r.customer_data||r;
-  const cliente={id:Date.now(),solicitacaoLocalId:id,nome:String(d.nome||'').trim(),tel:String(d.tel||'').replace(/\D/g,''),cpf:String(d.cpf||''),nasc:String(d.nasc||''),endereco:String(d.endereco||''),empresaTrabalho:'',modalidade:String(d.forma_renda||'CLT'),valorSolicitado:String(d.valor_solicitado||''),cargo:'',renda:0,telComercial:'',referencia:'',fotoDoc:null,fotoSelfie:null,anexosDossie:(r.attachments||[]).map(a=>({categoria:a.category,nome:a.name||a.category,tipo:a.type||'',dataLocal:'',url:a.url||'',path:a.path,bucket:KI_BUCKET})),cadastradoEm:new Date().toLocaleDateString('pt-BR')};
-  clientes.push(cliente);
-  localStorage.setItem(P+'clientes',JSON.stringify(clientes));
-  try{await kiAPI('decide',{requestId:id,status:'approved',note:'Aprovado pelo painel de teste.'},true)}
-  catch(e){clientes=old;localStorage.setItem(P+'clientes',JSON.stringify(old));throw e}
+  const labels={selfie:'Foto segurando documento',frente:'Documento — frente',verso:'Documento — verso',casa:'Foto da frente da residência',residencia:'Comprovante de endereço',renda:'Comprovante de renda / holerite',video:'Vídeo de apresentação'};
+  const anexos=(r.attachments||[]).map(a=>({
+   categoria:labels[a.category]||a.category||'Documento',
+   nome:a.name||a.category||'Documento',
+   tipo:a.type||'',
+   url:'',
+   path:a.path,
+   privateBucket:KI_BUCKET,
+   bucket:KI_BUCKET,
+   criadoEm:a.created_at||new Date().toISOString()
+  }));
+  const cliente={
+   id:Date.now(),solicitacaoLocalId:id,
+   nome:String(d.nome||'').trim(),
+   tel:String(d.tel||'').replace(/\\D/g,''),
+   cpf:String(d.cpf||''),
+   nasc:String(d.nasc||''),
+   endereco:String(d.endereco||''),
+   empresaTrabalho:'',
+   modalidade:String(d.forma_renda||'Não informado'),
+   valorSolicitado:String(d.valor_solicitado||''),
+   cargo:'',renda:0,telComercial:'',referencia:'',
+   fotoDoc:null,fotoSelfie:null,
+   anexosDossie:anexos,
+   cadastradoEm:new Date().toLocaleDateString('pt-BR')
+  };
+  clientes.push(cliente);added=true;
+  await salvarClientesComAnexosNaNuvem();
+  safeSetStorage(P+'clientes',clientes);
+  await kiAPI('decide',{requestId:id,status:'approved',note:'Aprovado e transferido para a lista oficial de clientes.'},true);
   r.status='approved';kiRender();kiCloseDetails();
   try{filtrarClientesTabela()}catch(e){}try{atualizarDashboard()}catch(e){}
-  kiStatus('Aprovado! O cliente entrou na lista desta cópia de teste. Os documentos continuam guardados no armazenamento privado.');
- }catch(e){kiStatus('Falha ao aprovar: '+e.message,true)}
+  kiStatus('Cadastro aprovado e salvo na nuvem. Os documentos privados ficam disponíveis na ficha do cliente.');
+ }catch(e){
+  if(added){
+   clientes=clientes.filter(c=>String(c.solicitacaoLocalId||'')!==String(id));
+   safeSetStorage(P+'clientes',clientes);
+   try{await salvarClientesComAnexosNaNuvem()}catch(rollbackError){console.error('Falha ao reverter inclusão parcial:',rollbackError);kiStatus('Atenção: a aprovação falhou e a reversão automática precisa ser conferida no Firebase.',true);return;}
+  }
+  kiStatus('Falha ao aprovar: '+e.message,true);
+ }
 }
 async function kiReject(id){
  if(!confirm('Recusar este pré-cadastro? Ele não será incluído na lista de clientes.'))return;
