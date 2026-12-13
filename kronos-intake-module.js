@@ -107,15 +107,16 @@ async function kiSignPrivateFiles(paths){const result=await kiAPI('sign_files',{
   if(!Array.isArray(clientes))throw new Error('A lista oficial de clientes não está disponível.');
   if(!db || (typeof isModoDemo!=='undefined' && isModoDemo))throw new Error('O Firebase oficial não está conectado. Nenhum cadastro foi alterado.');
   if(clientes.some(c=>String(c.solicitacaoLocalId||c.solicitacaoId||'')===String(id)))throw new Error('Este pré-cadastro já consta na lista oficial de clientes.');
-  const deadline=Date.now()+15000;
+  const deadline=Date.now()+15000;let firebaseReady=false;
   while(Date.now()<deadline){
    const badge=(document.getElementById('cloud-sync-status')?.innerText||'').toLowerCase();
    if(db&&!isRemoteUpdating&&!/conectando|sincronizando/.test(badge)){
     if(/offline|erro|bloqueado|sem conexão/.test(badge))throw new Error('A sincronização com o Firebase apresenta falha. Confira o status da nuvem antes de aprovar.');
-    break;
+    firebaseReady=true;break;
    }
    await new Promise(resolve=>setTimeout(resolve,250));
   }
+  if(!firebaseReady)throw new Error('Aguarde o sistema terminar de carregar os dados da nuvem antes de aprovar.');
   if(isRemoteUpdating)throw new Error('A sincronização inicial ainda não terminou. Aguarde e tente novamente.');
   const d=r.customer_data||r;
   const labels={selfie:'Foto segurando documento',frente:'Documento — frente',verso:'Documento — verso',casa:'Foto da frente da residência',residencia:'Comprovante de endereço',renda:'Comprovante de renda / holerite',video:'Vídeo de apresentação'};
