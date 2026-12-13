@@ -13,10 +13,10 @@
 <input name="valor_solicitado" type="text" inputmode="decimal" placeholder="Ex.: 1.500,00" required></div>
 <h3>Documentos e fotos</h3><div id="fileFields"></div><div class="notice">Seus dados e documentos serão recebidos em área protegida e utilizados para análise da solicitação. O envio não garante aprovação.</div><div class="field"><label style="display:flex;align-items:flex-start;gap:9px;font-weight:500"><input name="consent" type="checkbox" required style="width:20px;min-height:20px;margin-top:2px"> Li o aviso de privacidade e autorizo a Cronos Cred a receber e analisar os dados e documentos enviados. Estou ciente de que o envio não garante aprovação.</label></div><button type="submit" id="send">Enviar pré-cadastro</button><div id="status" class="status"></div></form><div id="error" class="hidden"></div></section><div class="footer">Conexão protegida • Cronos Cred</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const API='https://kehfpvgrntuiopiqjkym.supabase.co/functions/v1/kronos-intake';
+const API='https://kehfpvgrntuiopiqjkym.supabase.co/functions/v1/kronos-intake-prod';
 const SUPABASE_URL='https://kehfpvgrntuiopiqjkym.supabase.co';
 const ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlaGZwdmdybnR1aW9waXFqa3ltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzgxMzcsImV4cCI6MjExMTA1NDEzN30.nbpdW0PobfVgefy01nHYFxSlE5FTjx5S_3RQXlXPCzI';
-const BUCKET='kronos-solicitacoes';
+const BUCKET='kronos-solicitacoes-prod';
 const token=new URLSearchParams(location.search).get('token');
 const $=id=>document.getElementById(id);
 const supabaseClient=window.supabase?.createClient(SUPABASE_URL,ANON_KEY);
