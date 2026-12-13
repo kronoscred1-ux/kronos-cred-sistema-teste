@@ -6242,7 +6242,7 @@ window.onload = function() {
   try { if (typeof aplicarMarcaNaTela === 'function') aplicarMarcaNaTela(); } catch(e) { console.warn('Falha ao aplicar marca:', e); }
   try { if (typeof restaurarSessaoLogin === 'function') restaurarSessaoLogin(); } catch(e) { console.warn('Falha ao restaurar sessão:', e); }
   try { if (typeof atualizarDashboard === 'function') atualizarDashboard(); } catch(e) { console.warn('Falha ao atualizar painel:', e); }
-  try { if (!window.KRONOS_TESTE_LOCAL && typeof inicializarFirebase === 'function') inicializarFirebase(); } catch(e) { console.warn('Falha ao iniciar Firebase:', e); }
+  try { if (typeof inicializarFirebase === 'function') inicializarFirebase(); } catch(e) { console.warn('Falha ao iniciar Firebase:', e); }
 
   // 1. Barra de Acessibilidade A- / A+
   let tamFonte = 100;
