@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>window.KRONOS_TESTE_LOCAL = true;</script><script>
+<script>
 /* KronosCred: armazenamento protegido para navegadores móveis e abertura local.
    Usa localStorage normal sempre que permitido; se bloqueado, tenta sessionStorage
    e por último mantém os dados em memória para evitar que a página quebre. */
@@ -4892,8 +4892,9 @@ async function enviarAnexosCliente(clienteId, prefixo) {
 }
 
 function obterAnexosCliente(c) {
-  const itens = Array.isArray(c && c.anexosDossie) ? c.anexosDossie.filter(a => a && a.url) : [];
-  // Mantém compatibilidade com fotos antigas salvas nos campos do cadastro.
+  const itens = Array.isArray(c && c.anexosDossie)
+    ? c.anexosDossie.filter(a => a && (a.url || (a.path && (a.privateBucket === 'kronos-solicitacoes' || a.bucket === 'kronos-solicitacoes'))))
+    : [];
   if (c && c.fotoDoc && !itens.some(a => a.url === c.fotoDoc)) itens.unshift({categoria:'Documento RG/CNH',nome:'Documento',tipo:'image/jpeg',url:c.fotoDoc});
   if (c && c.fotoSelfie && !itens.some(a => a.url === c.fotoSelfie)) itens.push({categoria:'Cliente segurando documento',nome:'Foto de confirmação',tipo:'image/jpeg',url:c.fotoSelfie});
   return itens;
@@ -4905,18 +4906,10 @@ function htmlAnexosCliente(c, index) {
     <button type="button" class="btn-primary" onclick="abrirListaDocumentosCliente(${Number(index)})" style="padding:9px 13px;white-space:nowrap;"><i class="fa-solid fa-folder-open"></i> Ver documentos do cliente</button>
   </div>`;
 }
-async function abrirListaDocumentosCliente(index) {
+async async function abrirListaDocumentosCliente(index) {
   const c = clientes[index];
   if (!c) return;
-  let itens = obterAnexosCliente(c);
-  const privados = itens.filter(a => a && a.privateBucket === 'kronos-solicitacoes' && a.path);
-  if (privados.length) {
-    try {
-      if (!KI_ADMIN_KEY) throw new Error('Abra Pré-cadastros e desbloqueie o módulo para visualizar documentos privados.');
-      const assinados = await kiSignPrivateFiles(privados.map(a => a.path));
-      itens = itens.map(a => a && a.privateBucket === 'kronos-solicitacoes' ? {...a, url: assinados.get(a.path) || ''} : a);
-    } catch(e) { alert(e.message || 'Não foi possível abrir os documentos privados.'); return; }
-  }
+  const itens = obterAnexosCliente(c);
   let modal = document.getElementById('modal-lista-documentos-cliente');
   if (!modal) {
     modal = document.createElement('div');
@@ -4928,18 +4921,33 @@ async function abrirListaDocumentosCliente(index) {
   }
   document.getElementById('lista-doc-titulo').textContent = 'Documentos de ' + (c.nome || 'cliente');
   const area = document.getElementById('lista-doc-itens');
+  modal.style.display = 'flex';
   if (!itens.length) {
     area.innerHTML = '<p style="color:var(--text-muted);font-size:.9rem;padding:10px 0;">Nenhum documento foi salvo para este cliente.</p>';
-  } else {
+    return;
+  }
+  area.innerHTML = '<p style="color:var(--text-muted);padding:10px 0;">Preparando documentos seguros…</p>';
+  try {
+    const privatePaths = itens.filter(a => a.path && (a.privateBucket === 'kronos-solicitacoes' || a.bucket === 'kronos-solicitacoes')).map(a => a.path);
+    let signed = new Map();
+    if (privatePaths.length) {
+      if (typeof kiSignPrivateFiles !== 'function') throw new Error('Conecte o painel de pré-cadastros para liberar a visualização segura dos documentos.');
+      signed = await kiSignPrivateFiles(privatePaths);
+    }
     area.innerHTML = '<div style="display:grid;gap:9px;">' + itens.map((a,i) => {
-      const url = String(a.url || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'%27');
+      const rawUrl = a.url || signed.get(a.path) || '';
+      const url = String(rawUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'%27');
       const nome = escapeHTML(a.nome || a.categoria || ('Arquivo '+(i+1)));
       const cat = escapeHTML(a.categoria || 'Documento');
       const pdf = a.tipo === 'application/pdf' || /\.pdf($|[?#])/i.test(a.nome || url);
-      return `<div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-main,#080d16);"><div style="font-size:1.35rem;color:${pdf?'#ef4444':'#38bdf8'};"><i class="fa-solid ${pdf?'fa-file-pdf':'fa-file-image'}"></i></div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:.86rem;">${cat}</div><div style="font-size:.75rem;color:var(--text-muted);overflow-wrap:anywhere;">${nome}</div></div>${pdf?`<a href="${url}" target="_blank" rel="noopener" class="btn-primary" style="padding:8px 11px;text-decoration:none;white-space:nowrap;">Abrir PDF</a>`:`<button type="button" class="btn-primary" onclick="ampliarFoto('${url}')" style="padding:8px 11px;white-space:nowrap;">Ver foto</button>`}</div>`;
+      const open = url ? (pdf
+        ? '<a href="'+url+'" target="_blank" rel="noopener" class="btn-primary" style="padding:8px 11px;text-decoration:none;white-space:nowrap;">Abrir PDF</a>'
+        : '<button type="button" class="btn-primary" onclick="ampliarFoto(\''+url+'\')" style="padding:8px 11px;white-space:nowrap;">Ver foto</button>') : '<small style="color:#fca5a5;">Não foi possível liberar este arquivo.</small>';
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-main,#080d16);"><div style="font-size:1.35rem;color:'+(pdf?'#ef4444':'#38bdf8')+';"><i class="fa-solid '+(pdf?'fa-file-pdf':'fa-file-image')+'"></i></div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:.86rem;">'+cat+'</div><div style="font-size:.75rem;color:var(--text-muted);overflow-wrap:anywhere;">'+nome+'</div></div>'+open+'</div>';
     }).join('') + '</div>';
+  } catch (e) {
+    area.innerHTML = '<p style="color:#fca5a5;padding:10px 0;">'+escapeHTML(e.message||'Não foi possível abrir os documentos.')+'</p>';
   }
-  modal.style.display = 'flex';
 }
 function fecharListaDocumentosCliente() {
   const modal = document.getElementById('modal-lista-documentos-cliente');
