@@ -1,5 +1,3 @@
-# Kronos Cred — ambiente de teste
+# Kronos Cred — versão integrada
 
-Cópia independente para validar o pré-cadastro local. Não use dados pessoais reais neste ambiente.
-
-O modo de teste não inicia o Firebase. O fluxo usa localStorage do navegador e não sincroniza entre aparelhos.
+Pré-cadastro externo com envio privado de documentos, análise administrativa e inclusão dos clientes aprovados no Firebase oficial. Esta versão está publicada separadamente para validação; o endereço original permanece intacto.
