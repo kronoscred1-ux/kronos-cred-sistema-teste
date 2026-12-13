@@ -2998,9 +2998,14 @@ body:has(#solicitacoes-view.active-view) { display:block !important; align-items
   <div id="solicitacoes-view" class="app-view">
     <div class="view-header"><div><h2>Pré-cadastros e solicitações</h2><p style="color:var(--text-muted);font-size:.84rem;margin-top:4px;">Gere links individuais e analise os cadastros antes de incluí-los na carteira oficial.</p></div></div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
-      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-unlock"></i> Administração do teste local</h3>
-      <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Sem chave do Supabase. Atualize para consultar os cadastros salvos neste mesmo navegador.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" onclick="kiLoadRequests()" style="background:#334155;">Atualizar lista</button></div>
+      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-cloud"></i> Conexão segura do pré-cadastro</h3>
+      <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Os cadastros e arquivos são consultados no servidor, não no armazenamento do navegador. Informe a chave administrativa para conectar este painel.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="ki-admin-key" type="password" autocomplete="off" class="form-control" placeholder="Chave administrativa" style="flex:1;min-width:190px;">
+        <button class="btn-primary" onclick="kiUnlock()" style="background:#334155;">Conectar / atualizar</button>
+        <button class="btn-primary" onclick="kiEnableAlerts()" style="background:#166534;">Ativar som e avisos</button>
+      </div>
+      <small style="display:block;color:var(--text-muted);margin-top:8px;">O aviso sonoro funciona enquanto o painel estiver aberto. Para receber som, permita o áudio/notificações no navegador.</small>
       <div id="ki-status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.84rem;"></div>
     </div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
@@ -3030,7 +3035,8 @@ body:has(#solicitacoes-view.active-view) { display:block !important; align-items
       <button class="btn-primary" onclick="kiCreateLink()" style="margin-top:16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar link para WhatsApp</button>
       <div id="ki-link-area" style="display:none;margin-top:16px;padding:14px;border:1px solid #b88925;border-radius:13px;background:#080808;box-shadow:0 8px 24px rgba(0,0,0,.25);"><label for="ki-link-output" style="display:block;margin-bottom:7px;">Link individual do cliente</label><input id="ki-link-output" class="form-control" readonly style="display:block;width:100%;min-width:0;margin:0 0 10px;padding:12px;"><div style="display:grid;grid-template-columns:1fr 1.5fr;gap:9px;"><button type="button" class="btn-primary" onclick="kiCopyLink()" style="margin:0;min-height:48px;"><i class="fa-regular fa-copy"></i> Copiar link</button><button type="button" class="btn-primary" onclick="kiSendWhatsApp()" style="display:block!important;visibility:visible!important;opacity:1!important;margin:0;min-height:48px;background:linear-gradient(100deg,#15803d,#22c55e);color:#fff;"><i class="fa-brands fa-whatsapp"></i> Enviar pelo WhatsApp</button></div><small style="display:block;color:var(--text-muted);margin-top:8px;">Abre o WhatsApp com a mensagem e o link preenchidos.</small></div>
     </div>
-    <div class="card-container" style="padding:16px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-inbox"></i> Clientes em análise</h3><span style="font-size:.8rem;color:var(--text-muted);">Aprovação manual</span></div><div id="ki-requests"><p style="color:var(--text-muted);">Os pré-cadastros deste ambiente de teste aparecem aqui.</p></div></div>
+    <div class="card-container" style="padding:16px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-inbox"></i> Clientes em análise</h3><span style="font-size:.8rem;color:var(--text-muted);">Aprovação manual</span></div><div id="ki-requests"><p style="color:var(--text-muted);">Conecte o painel para consultar os cadastros pendentes.</p></div></div>
+    <div class="card-container" style="padding:16px;margin-top:14px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-user-check"></i> Cadastros aprovados</h3></div><div id="ki-approved"><p style="color:var(--text-muted);">Os cadastros aprovados aparecerão aqui durante esta consulta.</p></div></div>
   </div>
 
 </main>
