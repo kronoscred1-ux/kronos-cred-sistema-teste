@@ -3000,10 +3000,13 @@ body:has(#solicitacoes-view.active-view) { display:block !important; align-items
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
       <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-cloud"></i> Conexão segura do pré-cadastro</h3>
       <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Os cadastros e arquivos são consultados no servidor, não no armazenamento do navegador. Informe a chave administrativa para conectar este painel.</p>
+      <div style="display:block;width:100%;margin:12px 0;">
+        <label for="ki-admin-key" style="display:block!important;color:#f8fafc!important;font-size:15px!important;font-weight:800!important;margin:0 0 8px!important;">COLE A CHAVE ADMINISTRATIVA AQUI</label>
+        <input id="ki-admin-key" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Toque aqui e segure para COLAR a chave" style="display:block!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:14px!important;border:2px solid #c49a3a!important;border-radius:10px!important;background:#fff!important;color:#111!important;font-size:16px!important;position:relative!important;z-index:20!important;">
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input id="ki-admin-key" type="password" autocomplete="off" class="form-control" placeholder="Chave administrativa" style="flex:1;min-width:190px;">
-        <button class="btn-primary" onclick="kiUnlock()" style="background:#334155;">Conectar / atualizar</button>
-        <button class="btn-primary" onclick="kiEnableAlerts()" style="background:#166534;">Ativar som e avisos</button>
+        <button class="btn-primary" onclick="kiUnlock()" style="background:#334155;min-height:46px;">Conectar / atualizar</button>
+        <button class="btn-primary" onclick="kiEnableAlerts()" style="background:#166534;min-height:46px;">Ativar som e avisos</button>
       </div>
       <small style="display:block;color:var(--text-muted);margin-top:8px;">O aviso sonoro funciona enquanto o painel estiver aberto. Para receber som, permita o áudio/notificações no navegador.</small>
       <div id="ki-status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.84rem;"></div>
