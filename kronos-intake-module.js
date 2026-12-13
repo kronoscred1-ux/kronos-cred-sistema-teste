@@ -1,8 +1,8 @@
 /* Pré-cadastro Kronos Cred — ambiente de teste isolado, com Supabase Storage privado. */
-const KI_API_URL='https://kehfpvgrntuiopiqjkym.supabase.co/functions/v1/kronos-intake';
+const KI_API_URL='https://kehfpvgrntuiopiqjkym.supabase.co/functions/v1/kronos-intake-prod';
 const KI_SUPABASE_URL='https://kehfpvgrntuiopiqjkym.supabase.co';
 const KI_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlaGZwdmdybnR1aW9waXFqa3ltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzgxMzcsImV4cCI6MjExMTA1NDEzN30.nbpdW0PobfVgefy01nHYFxSlE5FTjx5S_3RQXlXPCzI';
-const KI_BUCKET='kronos-solicitacoes';
+const KI_BUCKET='kronos-solicitacoes-prod';
 let KI_LAST_LINK='';
 let KI_ROWS=[];
 let KI_LAST_PENDING=null;
