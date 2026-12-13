@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>window.KRONOS_TESTE_LOCAL = true;</script><script>
+<script>
 /* KronosCred: armazenamento protegido para navegadores móveis e abertura local.
    Usa localStorage normal sempre que permitido; se bloqueado, tenta sessionStorage
    e por último mantém os dados em memória para evitar que a página quebre. */
@@ -2276,9 +2276,48 @@ body, .main-content {
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
 
+<style id="kronos-pre-cadastro-layout-fix">
+/* A tela de pré-cadastros deve ocupar a área visível e rolar desde o topo. */
+.main-content:has(#solicitacoes-view.active-view) { height:auto !important; min-height:0 !important; max-height:none !important; overflow-y:auto !important; overflow-x:hidden !important; align-self:stretch !important; }
+#solicitacoes-view.active-view { display:block !important; height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; padding-top:0 !important; margin-top:0 !important; }
+#solicitacoes-view .view-header:first-child { margin-top:0 !important; }
+#solicitacoes-view .card-container { scroll-margin-top:8px; }
+@media (max-width:768px) { .main-content:has(#solicitacoes-view.active-view) { padding-top:8px !important; padding-bottom:24px !important; } }
+</style>
 
+<style id="kronos-pre-cadastro-top-fix-v2">
+/* Pré-cadastros: não distribuir o conteúdo pela altura da tela nem empurrá-lo para o rodapé. */
+html:has(#solicitacoes-view.active-view), body:has(#solicitacoes-view.active-view) { height:auto !important; min-height:0 !important; }
+body:has(#solicitacoes-view.active-view) { display:block !important; align-items:initial !important; justify-content:flex-start !important; }
+.main-content:has(#solicitacoes-view.active-view) {
+ display:block !important; position:relative !important; flex:0 0 auto !important;
+ width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important;
+ margin:0 !important; padding:10px 14px 28px !important;
+ overflow:visible !important; justify-content:flex-start !important; align-content:flex-start !important;
+ gap:0 !important; transform:none !important;
+}
+#solicitacoes-view.active-view {
+ display:block !important; position:relative !important; flex:0 0 auto !important;
+ width:100% !important; height:auto !important; min-height:0 !important; max-height:none !important;
+ margin:0 !important; padding:0 !important; overflow:visible !important;
+}
+#solicitacoes-view .view-header { margin:0 0 14px !important; padding:0 !important; }
+#solicitacoes-view .card-container { position:relative !important; margin:0 0 14px !important; }
+</style>
+<style id="kronos-pre-cadastro-mobile-final">
+@media(max-width:768px){
+ body:has(#solicitacoes-view.active-view){display:block!important;width:100%!important;overflow-x:hidden!important}
+ body:has(#solicitacoes-view.active-view) .sidebar{display:none!important}
+ body:has(#solicitacoes-view.active-view) .main-content{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:10px 10px 28px!important;overflow:visible!important}
+ #solicitacoes-view.active-view{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0!important}
+ #solicitacoes-view .card-container{width:100%!important;max-width:100%!important;min-width:0!important;padding:13px!important}
+ #solicitacoes-view .form-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+ #solicitacoes-view input,#solicitacoes-view select{max-width:100%!important;min-width:0!important}
 
-
+ #ki-link-area>div{grid-template-columns:1fr!important}
+ #ki-link-area button{width:100%!important;white-space:normal!important}
+}
+</style>
 </head>
 <body>
 
@@ -2959,9 +2998,17 @@ body, .main-content {
   <div id="solicitacoes-view" class="app-view">
     <div class="view-header"><div><h2>Pré-cadastros e solicitações</h2><p style="color:var(--text-muted);font-size:.84rem;margin-top:4px;">Gere links individuais e analise os cadastros antes de incluí-los na carteira oficial.</p></div></div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
-      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-unlock"></i> Administração do teste local</h3>
-      <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Sem chave do Supabase. Atualize para consultar os cadastros salvos neste mesmo navegador.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-primary" onclick="kiLoadRequests()" style="background:#334155;">Atualizar lista</button></div>
+      <h3 style="margin:0 0 10px;color:var(--primary-light);"><i class="fa-solid fa-cloud"></i> Conexão segura do pré-cadastro</h3>
+      <p style="color:var(--text-muted);font-size:.86rem;margin:0 0 10px;">Os cadastros e arquivos são consultados no servidor, não no armazenamento do navegador. Informe a chave administrativa para conectar este painel.</p>
+      <div style="display:block;width:100%;margin:12px 0;">
+        <label for="ki-admin-key" style="display:block!important;color:#f8fafc!important;font-size:15px!important;font-weight:800!important;margin:0 0 8px!important;">COLE A CHAVE ADMINISTRATIVA AQUI</label>
+        <input id="ki-admin-key" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Toque aqui e segure para COLAR a chave" style="display:block!important;visibility:visible!important;opacity:1!important;box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:14px!important;border:2px solid #c49a3a!important;border-radius:10px!important;background:#fff!important;color:#111!important;font-size:16px!important;position:relative!important;z-index:20!important;">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn-primary" onclick="kiUnlock()" style="background:#334155;min-height:46px;">Conectar / atualizar</button>
+        <button class="btn-primary" onclick="kiEnableAlerts()" style="background:#166534;min-height:46px;">Ativar som e avisos</button>
+      </div>
+      <small style="display:block;color:var(--text-muted);margin-top:8px;">O aviso sonoro funciona enquanto o painel estiver aberto. Para receber som, permita o áudio/notificações no navegador.</small>
       <div id="ki-status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.84rem;"></div>
     </div>
     <div class="card-container" style="padding:16px;margin-bottom:14px;">
@@ -2989,9 +3036,10 @@ body, .main-content {
         <label><input type="checkbox" id="ki-video_declaracao"> Vídeo de apresentação (opcional)</label>
       </div></div>
       <button class="btn-primary" onclick="kiCreateLink()" style="margin-top:16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Gerar link para WhatsApp</button>
-      <div id="ki-link-area" style="display:none;margin-top:16px;padding:14px;border:1px solid #b88925;border-radius:13px;background:rgba(8,8,8,.96);box-shadow:0 8px 24px rgba(0,0,0,.25);"><label for="ki-link-output" style="display:block;margin-bottom:7px;">Link individual do cliente</label><input id="ki-link-output" class="form-control" readonly style="display:block;width:100%;min-width:0;margin:0 0 10px;padding:12px;"><div style="display:grid;grid-template-columns:1fr 1.5fr;gap:9px;"><button type="button" class="btn-primary" onclick="kiCopyLink()" style="margin:0;min-height:48px;"><i class="fa-regular fa-copy"></i> Copiar link</button><button type="button" class="btn-primary" onclick="kiSendWhatsApp()" style="margin:0;min-height:48px;background:linear-gradient(100deg,#15803d,#22c55e);color:white;"><i class="fa-brands fa-whatsapp"></i> Abrir WhatsApp e enviar</button></div><small style="display:block;color:var(--text-muted);margin-top:8px;">Toque no botão verde para abrir o WhatsApp com a mensagem e o link preenchidos.</small></div>
+      <div id="ki-link-area" style="display:none;margin-top:16px;padding:14px;border:1px solid #b88925;border-radius:13px;background:#080808;box-shadow:0 8px 24px rgba(0,0,0,.25);"><label for="ki-link-output" style="display:block;margin-bottom:7px;">Link individual do cliente</label><input id="ki-link-output" class="form-control" readonly style="display:block;width:100%;min-width:0;margin:0 0 10px;padding:12px;"><div style="display:grid;grid-template-columns:1fr 1.5fr;gap:9px;"><button type="button" class="btn-primary" onclick="kiCopyLink()" style="margin:0;min-height:48px;"><i class="fa-regular fa-copy"></i> Copiar link</button><button type="button" class="btn-primary" onclick="kiSendWhatsApp()" style="display:block!important;visibility:visible!important;opacity:1!important;margin:0;min-height:48px;background:linear-gradient(100deg,#15803d,#22c55e);color:#fff;"><i class="fa-brands fa-whatsapp"></i> Enviar pelo WhatsApp</button></div><small style="display:block;color:var(--text-muted);margin-top:8px;">Abre o WhatsApp com a mensagem e o link preenchidos.</small></div>
     </div>
-    <div class="card-container" style="padding:16px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-inbox"></i> Clientes em análise</h3><span style="font-size:.8rem;color:var(--text-muted);">Aprovação manual</span></div><div id="ki-requests"><p style="color:var(--text-muted);">Os pré-cadastros deste ambiente de teste aparecem aqui.</p></div></div>
+    <div class="card-container" style="padding:16px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-inbox"></i> Clientes em análise</h3><span style="font-size:.8rem;color:var(--text-muted);">Aprovação manual</span></div><div id="ki-requests"><p style="color:var(--text-muted);">Conecte o painel para consultar os cadastros pendentes.</p></div></div>
+    <div class="card-container" style="padding:16px;margin-top:14px;"><div class="view-header"><h3 style="margin:0;color:var(--primary-light);"><i class="fa-solid fa-user-check"></i> Cadastros aprovados</h3></div><div id="ki-approved"><p style="color:var(--text-muted);">Os cadastros aprovados aparecerão aqui durante esta consulta.</p></div></div>
   </div>
 
 </main>
@@ -4844,8 +4892,9 @@ async function enviarAnexosCliente(clienteId, prefixo) {
 }
 
 function obterAnexosCliente(c) {
-  const itens = Array.isArray(c && c.anexosDossie) ? c.anexosDossie.filter(a => a && a.url) : [];
-  // Mantém compatibilidade com fotos antigas salvas nos campos do cadastro.
+  const itens = Array.isArray(c && c.anexosDossie)
+    ? c.anexosDossie.filter(a => a && (a.url || (a.path && (a.privateBucket === 'kronos-solicitacoes' || a.bucket === 'kronos-solicitacoes'))))
+    : [];
   if (c && c.fotoDoc && !itens.some(a => a.url === c.fotoDoc)) itens.unshift({categoria:'Documento RG/CNH',nome:'Documento',tipo:'image/jpeg',url:c.fotoDoc});
   if (c && c.fotoSelfie && !itens.some(a => a.url === c.fotoSelfie)) itens.push({categoria:'Cliente segurando documento',nome:'Foto de confirmação',tipo:'image/jpeg',url:c.fotoSelfie});
   return itens;
@@ -4857,18 +4906,10 @@ function htmlAnexosCliente(c, index) {
     <button type="button" class="btn-primary" onclick="abrirListaDocumentosCliente(${Number(index)})" style="padding:9px 13px;white-space:nowrap;"><i class="fa-solid fa-folder-open"></i> Ver documentos do cliente</button>
   </div>`;
 }
-async function abrirListaDocumentosCliente(index) {
+async async function abrirListaDocumentosCliente(index) {
   const c = clientes[index];
   if (!c) return;
-  let itens = obterAnexosCliente(c);
-  const privados = itens.filter(a => a && a.privateBucket === 'kronos-solicitacoes' && a.path);
-  if (privados.length) {
-    try {
-      if (!KI_ADMIN_KEY) throw new Error('Abra Pré-cadastros e desbloqueie o módulo para visualizar documentos privados.');
-      const assinados = await kiSignPrivateFiles(privados.map(a => a.path));
-      itens = itens.map(a => a && a.privateBucket === 'kronos-solicitacoes' ? {...a, url: assinados.get(a.path) || ''} : a);
-    } catch(e) { alert(e.message || 'Não foi possível abrir os documentos privados.'); return; }
-  }
+  const itens = obterAnexosCliente(c);
   let modal = document.getElementById('modal-lista-documentos-cliente');
   if (!modal) {
     modal = document.createElement('div');
@@ -4880,18 +4921,33 @@ async function abrirListaDocumentosCliente(index) {
   }
   document.getElementById('lista-doc-titulo').textContent = 'Documentos de ' + (c.nome || 'cliente');
   const area = document.getElementById('lista-doc-itens');
+  modal.style.display = 'flex';
   if (!itens.length) {
     area.innerHTML = '<p style="color:var(--text-muted);font-size:.9rem;padding:10px 0;">Nenhum documento foi salvo para este cliente.</p>';
-  } else {
+    return;
+  }
+  area.innerHTML = '<p style="color:var(--text-muted);padding:10px 0;">Preparando documentos seguros…</p>';
+  try {
+    const privatePaths = itens.filter(a => a.path && (a.privateBucket === 'kronos-solicitacoes' || a.bucket === 'kronos-solicitacoes')).map(a => a.path);
+    let signed = new Map();
+    if (privatePaths.length) {
+      if (typeof kiSignPrivateFiles !== 'function') throw new Error('Conecte o painel de pré-cadastros para liberar a visualização segura dos documentos.');
+      signed = await kiSignPrivateFiles(privatePaths);
+    }
     area.innerHTML = '<div style="display:grid;gap:9px;">' + itens.map((a,i) => {
-      const url = String(a.url || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'%27');
+      const rawUrl = a.url || signed.get(a.path) || '';
+      const url = String(rawUrl).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'%27');
       const nome = escapeHTML(a.nome || a.categoria || ('Arquivo '+(i+1)));
       const cat = escapeHTML(a.categoria || 'Documento');
       const pdf = a.tipo === 'application/pdf' || /\.pdf($|[?#])/i.test(a.nome || url);
-      return `<div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-main,#080d16);"><div style="font-size:1.35rem;color:${pdf?'#ef4444':'#38bdf8'};"><i class="fa-solid ${pdf?'fa-file-pdf':'fa-file-image'}"></i></div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:.86rem;">${cat}</div><div style="font-size:.75rem;color:var(--text-muted);overflow-wrap:anywhere;">${nome}</div></div>${pdf?`<a href="${url}" target="_blank" rel="noopener" class="btn-primary" style="padding:8px 11px;text-decoration:none;white-space:nowrap;">Abrir PDF</a>`:`<button type="button" class="btn-primary" onclick="ampliarFoto('${url}')" style="padding:8px 11px;white-space:nowrap;">Ver foto</button>`}</div>`;
+      const open = url ? (pdf
+        ? '<a href="'+url+'" target="_blank" rel="noopener" class="btn-primary" style="padding:8px 11px;text-decoration:none;white-space:nowrap;">Abrir PDF</a>'
+        : '<button type="button" class="btn-primary" onclick="ampliarFoto(\''+url+'\')" style="padding:8px 11px;white-space:nowrap;">Ver foto</button>') : '<small style="color:#fca5a5;">Não foi possível liberar este arquivo.</small>';
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border-color);border-radius:9px;background:var(--bg-main,#080d16);"><div style="font-size:1.35rem;color:'+(pdf?'#ef4444':'#38bdf8')+';"><i class="fa-solid '+(pdf?'fa-file-pdf':'fa-file-image')+'"></i></div><div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:.86rem;">'+cat+'</div><div style="font-size:.75rem;color:var(--text-muted);overflow-wrap:anywhere;">'+nome+'</div></div>'+open+'</div>';
     }).join('') + '</div>';
+  } catch (e) {
+    area.innerHTML = '<p style="color:#fca5a5;padding:10px 0;">'+escapeHTML(e.message||'Não foi possível abrir os documentos.')+'</p>';
   }
-  modal.style.display = 'flex';
 }
 function fecharListaDocumentosCliente() {
   const modal = document.getElementById('modal-lista-documentos-cliente');
@@ -7909,30 +7965,42 @@ html, body { width:100%; min-height:100%; overflow-x:hidden; }
 </style>
 
 
-
-<style id="kronos-pre-cadastro-layout-clean">
-/* Layout da área administrativa: fluxo natural, sem altura fixa ou espaço reservado. */
+<style id="kronos-pre-cadastro-layout-final-v3">
+/* Mantém o layout original em duas colunas e evita que o painel seja empurrado para baixo. */
+body:has(#solicitacoes-view.active-view) {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  min-height:100vh !important;
+  height:auto !important;
+}
 .main-content:has(#solicitacoes-view.active-view) {
   display:flex !important;
   flex:1 1 0 !important;
   flex-direction:column !important;
-  justify-content:flex-start !important;
   align-items:stretch !important;
+  justify-content:flex-start !important;
+  align-content:flex-start !important;
   gap:14px !important;
+  width:auto !important;
   min-width:0 !important;
   min-height:100vh !important;
   height:auto !important;
   max-height:none !important;
+  margin:0 !important;
+  padding:12px 14px 28px !important;
   overflow:visible !important;
-  padding:14px 20px 32px !important;
+  transform:none !important;
 }
 .main-content:has(#solicitacoes-view.active-view) > .user-header {
   flex:0 0 auto !important;
+  width:100% !important;
   margin:0 !important;
 }
 #solicitacoes-view.active-view {
   display:block !important;
-  position:static !important;
+  position:relative !important;
   flex:0 0 auto !important;
   width:100% !important;
   height:auto !important;
@@ -7943,21 +8011,22 @@ html, body { width:100%; min-height:100%; overflow-x:hidden; }
   overflow:visible !important;
   transform:none !important;
 }
-#solicitacoes-view > .view-header,
-#solicitacoes-view > .card-container {
+#solicitacoes-view .view-header,
+#solicitacoes-view .card-container {
   position:relative !important;
   top:auto !important;
   margin-top:0 !important;
 }
-@media (max-width:768px) {
+@media (max-width:992px) {
+  body:has(#solicitacoes-view.active-view) { display:flex !important; }
   .main-content:has(#solicitacoes-view.active-view) {
     width:100% !important;
-    max-width:100% !important;
+    max-width:100vw !important;
+    flex:1 1 100% !important;
     padding:10px 12px 24px !important;
   }
 }
 </style>
-
 </body>
     </html>
   `);
