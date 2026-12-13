@@ -56,8 +56,10 @@ async function kiLoadRequests(){
   const pending=KI_ROWS.filter(r=>r.status==='pending');
   const ids=new Set(pending.map(r=>r.id));
   if(KI_INITIAL_LOAD&&KI_LAST_PENDING!==null&&pending.some(r=>!KI_LAST_PENDING.has(r.id))){
+   const novo=pending.find(r=>!KI_LAST_PENDING.has(r.id));
+   kiStatus('🔔 NOVO PRÉ-CADASTRO: '+(novo?.nome||'Um cliente')+' enviou os dados. Abra o cadastro para analisar.');
    if(KI_ALERTS)kiBeep();
-   if('Notification'in window&&Notification.permission==='granted')new Notification('Novo pré-cadastro Kronos Cred',{body:(pending.find(r=>!KI_LAST_PENDING.has(r.id))?.nome||'Um cliente')+' enviou um cadastro.'});
+   if('Notification'in window&&Notification.permission==='granted')new Notification('Novo pré-cadastro Kronos Cred',{body:(novo?.nome||'Um cliente')+' enviou um cadastro.'});
   }
   KI_LAST_PENDING=ids;KI_INITIAL_LOAD=true;
   kiRender();
