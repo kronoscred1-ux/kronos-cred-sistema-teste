@@ -11,7 +11,65 @@
 </select></div>
 <div class="field"><label>Qual valor deseja solicitar? (R$) *</label>
 <input name="valor_solicitado" type="text" inputmode="decimal" placeholder="Ex.: 1.500,00" required></div>
-<h3>Documentos e fotos</h3><div id="fileFields"></div><div class="notice">Este é um ambiente de demonstração. Não envie documentos ou informações pessoais reais. O envio ficará salvo apenas neste navegador.</div><button type="submit" id="send">Enviar pré-cadastro</button><div id="status" class="status"></div></form><div id="error" class="hidden"></div></section><div class="footer">Conexão de demonstração • Cronos Cred</div></main><script>
-const DB='kronos_local_intake_v2',LK='kronos_local_intake_links_v2',token=new URLSearchParams(location.search).get('token');const $=id=>document.getElementById(id);function read(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}const link=read(LK).find(x=>x.token===token);if(!token||!link||link.used||link.expires<Date.now()){$('loading').classList.add('hidden');$('error').classList.remove('hidden');$('error').innerHTML='<h2>Link incompleto ou expirado</h2><p class="muted">Solicite um novo link à Cronos Cred.</p>'}else{const c=link.config||{};const opt=[['cpf','CPF','text'],['nasc','Data de nascimento','date'],['endereco','Endereço completo','text']];$('optionalFields').innerHTML=opt.filter(x=>c[x[0]]).map(x=>`<div class="field"><label>${x[1]} ${x[0]==='cpf'?'*':''}</label><input name="${x[0]}" type="${x[2]}" ${x[0]==='cpf'?'required':''}></div>`).join('');const docs=[['selfie','Foto segurando documento','image/*'],['frente','Documento — frente','image/*'],['verso','Documento — verso','image/*'],['casa','Foto da frente da residência','image/*'],['residencia','Comprovante de residência','image/*,.pdf,application/pdf'],['renda','Comprovante de renda / holerite','image/*,.pdf,application/pdf'],['video','Vídeo de apresentação (opcional)','video/*']];$('fileFields').innerHTML=docs.filter(x=>c[x[0]]).map(x=>`<div class="field"><label>${x[1]}</label><input type="file" name="${x[0]}" accept="${x[2]}"></div>`).join('');$('loading').classList.add('hidden');$('form').classList.remove('hidden')}
-$('form').onsubmit=async e=>{e.preventDefault();const btn=$('send'),status=$('status');btn.disabled=true;btn.textContent='Enviando…';status.style.display='block';status.textContent='Salvando pré-cadastro neste navegador…';try{const f=e.currentTarget,data=Object.fromEntries([...new FormData(f).entries()].filter(([k,v])=>!(v instanceof File)));const files={};for(const [k,v] of new FormData(f).entries()){if(v instanceof File&&v.size){if(v.size>2*1024*1024)throw new Error('Cada arquivo deve ter até 2 MB neste teste.');files[k]={name:v.name,type:v.type,data:await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(v)})}}}const rows=read(DB);rows.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...data,files,status:'Pendente',created:Date.now(),label:link.label});localStorage.setItem(DB,JSON.stringify(rows));const links=read(LK);const l=links.find(x=>x.token===token);if(l){l.used=true;localStorage.setItem(LK,JSON.stringify(links))}$('form').innerHTML='<h2>Pré-cadastro enviado!</h2><p class="muted">Suas informações foram registradas para análise da Cronos Cred.</p>';status.textContent='Enviado com sucesso.'}catch(err){status.textContent=err.message;btn.disabled=false;btn.textContent='Tentar novamente'}};
+<h3>Documentos e fotos</h3><div id="fileFields"></div><div class="notice">Ambiente de teste da Cronos Cred. Use somente dados e arquivos fictícios durante esta validação. Os anexos enviados serão armazenados em área privada na nuvem.</div><div class="field"><label style="display:flex;align-items:flex-start;gap:9px;font-weight:500"><input name="consent" type="checkbox" required style="width:20px;min-height:20px;margin-top:2px"> Li o aviso e autorizo o envio dos dados para análise neste ambiente de teste.</label></div><button type="submit" id="send">Enviar pré-cadastro</button><div id="status" class="status"></div></form><div id="error" class="hidden"></div></section><div class="footer">Conexão de demonstração • Cronos Cred</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const API='https://kehfpvgrntuiopiqjkym.supabase.co/functions/v1/kronos-intake';
+const SUPABASE_URL='https://kehfpvgrntuiopiqjkym.supabase.co';
+const ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlaGZwdmdybnR1aW9waXFqa3ltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzgxMzcsImV4cCI6MjExMTA1NDEzN30.nbpdW0PobfVgefy01nHYFxSlE5FTjx5S_3RQXlXPCzI';
+const BUCKET='kronos-solicitacoes';
+const token=new URLSearchParams(location.search).get('token');
+const $=id=>document.getElementById(id);
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,ANON_KEY);
+async function api(action,payload={}){
+ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON_KEY,'Authorization':'Bearer '+ANON_KEY},body:JSON.stringify({action,...payload})});
+ let data={};try{data=await res.json()}catch(e){}
+ if(!res.ok)throw new Error(data.error||'Falha ao conectar ao servidor ('+res.status+').');
+ return data;
+}
+function status(msg,error=false){$('status').style.display='block';$('status').style.background=error?'#3a1717':'#142a26';$('status').style.color=error?'#ffd1d1':'#9fe2c4';$('status').textContent=msg}
+function showError(msg){$('loading').classList.add('hidden');$('error').classList.remove('hidden');$('error').innerHTML='<h2>Não foi possível abrir o formulário</h2><p class="muted">'+String(msg).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>'}
+async function init(){
+ if(!token){showError('Link incompleto. Solicite um novo link à Cronos Cred.');return}
+ if(!supabaseClient){showError('Não foi possível carregar o módulo seguro de arquivos. Atualize a página e tente novamente.');return}
+ try{
+  const result=await api('get_form',{token});
+  const c=result.config||{};
+  const opt=[['cpf','CPF','text'],['nasc','Data de nascimento','date'],['endereco','Endereço completo','text']];
+  $('optionalFields').innerHTML=opt.filter(x=>c[x[0]]).map(x=>'<div class="field"><label>'+x[1]+'</label><input name="'+x[0]+'" type="'+x[2]+'" '+(x[0]==='cpf'?'required':'')+'></div>').join('');
+  const docs=[['selfie','Foto segurando documento','image/*'],['frente','Documento — frente','image/*'],['verso','Documento — verso','image/*'],['casa','Foto da frente da residência','image/*'],['residencia','Comprovante de residência','image/jpeg,image/png,image/webp,application/pdf'],['renda','Comprovante de renda / holerite','image/jpeg,image/png,image/webp,application/pdf'],['video','Vídeo de apresentação (opcional)','video/mp4,video/webm,video/quicktime']];
+  $('fileFields').innerHTML=docs.filter(x=>c[x[0]]).map(x=>'<div class="field"><label>'+x[1]+'</label><input type="file" name="'+x[0]+'" accept="'+x[2]+'"><small class="muted">Limite por arquivo: 30 MB.</small></div>').join('');
+  if(c.amount)$('form').querySelector('[name="valor_solicitado"]').value=c.amount;
+  if(c.note){const note=document.createElement('div');note.className='notice';note.textContent=c.note;$('fileFields').before(note)}
+  $('loading').classList.add('hidden');$('form').classList.remove('hidden');
+ }catch(e){showError(e.message)}
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const btn=$('send');btn.disabled=true;btn.textContent='Enviando arquivos…';
+ try{
+  const form=e.currentTarget,fd=new FormData(form);
+  const customerData={};
+  for(const [k,v] of fd.entries())if(!(v instanceof File)&&k!=='consent')customerData[k]=String(v);
+  customerData.consent=true;customerData.consentAt=new Date().toISOString();
+  const chosen=[];
+  for(const [k,v] of fd.entries())if(v instanceof File&&v.size){
+   if(v.size>30*1024*1024)throw new Error('O arquivo '+v.name+' ultrapassa o limite de 30 MB.');
+   chosen.push({key:k,file:v,category:k});
+  }
+  if(chosen.length>12)throw new Error('O limite é de 12 arquivos por cadastro.');
+  status('Preparando envio seguro…');
+  const started=await api('start_submission',{token,customerData,files:chosen.map(x=>({name:x.file.name,type:x.file.type,size:x.file.size,category:x.category}))});
+  for(let i=0;i<chosen.length;i++){
+   const f=chosen[i].file,meta=started.attachments[i];
+   status('Enviando '+(i+1)+' de '+chosen.length+': '+f.name);
+   const {error}=await supabaseClient.storage.from(BUCKET).uploadToSignedUrl(meta.path,meta.token,f,{contentType:f.type,upsert:false});
+   if(error)throw new Error('Falha ao enviar '+f.name+': '+error.message);
+  }
+  status('Finalizando cadastro…');
+  await api('finish_submission',{token,requestId:started.requestId});
+  $('form').innerHTML='<h2>Pré-cadastro enviado!</h2><p class="muted" style="text-align:center">Recebemos suas informações. A equipe da Cronos Cred fará a análise.</p>';
+  status('Enviado com sucesso.');
+ }catch(err){status(err.message,true);btn.disabled=false;btn.textContent='Tentar novamente'}
+};
+init();
 </script></body></html>
